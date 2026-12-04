@@ -1,0 +1,6 @@
+# AgriAssist - Git Ignore Rules
+.env
+storage/
+vendor/
+*.log
+*.bak

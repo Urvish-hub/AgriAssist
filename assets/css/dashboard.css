@@ -1,0 +1,298 @@
+/* ==========================================================================
+   AGRIASSIST FIELDTECH PREMIUM – REUSABLE DASHBOARD SYSTEM
+   ========================================================================== */
+
+:root {
+    --sidebar-width: 274px;
+    --sidebar-collapsed-width: 78px;
+    --topbar-height: 66px;
+}
+
+.dashboard-body {
+    display: block;
+    background-color: var(--brand-background);
+    overflow-x: hidden;
+}
+
+.dashboard-wrapper {
+    display: flex;
+    align-items: stretch;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* Sticky Dark Sidebar */
+.dashboard-sidebar {
+    width: var(--sidebar-width);
+    flex-shrink: 0;
+    background-color: var(--brand-primary);
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 1040;
+    transition: width 0.22s ease, transform 0.22s ease;
+}
+
+.sidebar-brand {
+    height: var(--topbar-height);
+    flex-shrink: 0;
+    padding: 0 1.15rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+}
+
+.dashboard-sidebar .brand-logo-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    background-color: var(--brand-accent);
+    color: var(--brand-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dashboard-sidebar .brand-text {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--brand-on-dark-bright);
+}
+
+.dashboard-sidebar .brand-accent {
+    color: var(--brand-accent);
+}
+
+.sidebar-role-tag {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--brand-accent);
+    background-color: var(--brand-secondary);
+    border: 1px solid rgba(185, 231, 105, 0.3);
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+}
+
+.sidebar-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.85rem 0.75rem 1.5rem;
+}
+
+.sidebar-section-label {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--brand-sage);
+    padding: 0.75rem 0.75rem 0.35rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: var(--radius-sm);
+    color: var(--brand-on-dark);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: var(--transition-base);
+    margin-bottom: 0.2rem;
+}
+
+.sidebar-link i {
+    font-size: 1.05rem;
+    color: var(--brand-sage);
+    width: 20px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.sidebar-link:hover {
+    background-color: var(--brand-secondary);
+    color: var(--brand-on-dark-bright);
+}
+
+.sidebar-link:hover i {
+    color: var(--brand-accent);
+}
+
+.sidebar-link.active {
+    background-color: var(--brand-accent);
+    color: var(--brand-primary);
+    font-weight: 700;
+}
+
+.sidebar-link.active i {
+    color: var(--brand-primary);
+}
+
+.sidebar-chevron {
+    margin-left: auto;
+    font-size: 0.78rem !important;
+    transition: transform 0.2s ease;
+}
+
+.sidebar-link[aria-expanded="true"] .sidebar-chevron {
+    transform: rotate(180deg);
+}
+
+.sidebar-submenu {
+    padding-left: 2.15rem;
+    margin-bottom: 0.4rem;
+}
+
+.sidebar-sublink {
+    display: block;
+    padding: 0.4rem 0.7rem;
+    border-radius: var(--radius-xs);
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--brand-on-dark);
+    text-decoration: none;
+    transition: var(--transition-base);
+}
+
+.sidebar-sublink:hover {
+    color: var(--brand-on-dark-bright);
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-sublink.active {
+    color: var(--brand-accent);
+    background-color: rgba(185, 231, 105, 0.14);
+    font-weight: 700;
+}
+
+/* Desktop Collapsed Sidebar */
+body.sidebar-collapsed .dashboard-sidebar {
+    width: var(--sidebar-collapsed-width);
+}
+
+body.sidebar-collapsed .sidebar-text,
+body.sidebar-collapsed .sidebar-role-tag,
+body.sidebar-collapsed .sidebar-chevron,
+body.sidebar-collapsed .sidebar-section-label,
+body.sidebar-collapsed .sidebar-submenu {
+    display: none !important;
+}
+
+body.sidebar-collapsed .sidebar-link {
+    justify-content: center;
+    padding: 0.65rem;
+}
+
+/* Main Content Area */
+.dashboard-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.dashboard-topbar {
+    height: var(--topbar-height);
+    flex-shrink: 0;
+    background-color: var(--brand-surface);
+    border-bottom: 1px solid var(--brand-border);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.dashboard-topbar .dropdown-menu {
+    z-index: 1050;
+}
+
+.topbar-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--brand-border);
+    background-color: var(--brand-surface-soft);
+    color: var(--brand-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: var(--transition-base);
+}
+
+.topbar-icon-btn:hover {
+    background-color: var(--brand-background);
+    border-color: var(--brand-primary);
+}
+
+.notification-dot {
+    position: absolute;
+    top: 6px;
+    right: 7px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--brand-orange);
+    border: 1.5px solid var(--brand-surface);
+}
+
+.user-avatar-pill {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--brand-primary);
+    color: var(--brand-accent);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dashboard-content {
+    flex: 1 0 auto;
+    padding: 1.75rem;
+}
+
+.dashboard-footer {
+    background-color: var(--brand-surface);
+    border-top: 1px solid var(--brand-border);
+    padding: 0.95rem 1.5rem;
+    font-size: 0.85rem;
+    color: var(--brand-muted);
+}
+
+.chart-box {
+    position: relative;
+    height: 260px;
+    width: 100%;
+}
+
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(23, 43, 39, 0.56);
+    z-index: 1035;
+}
+
+.sidebar-backdrop.show {
+    display: block;
+}

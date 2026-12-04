@@ -1,0 +1,87 @@
+/* ==========================================================================
+   AGRIASSIST FIELDTECH PREMIUM – RESPONSIVE SYSTEM (1440, 1366, 1024, 768, 375)
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    .ft-hero {
+        padding: 4.75rem 0 4rem;
+    }
+
+    .ft-section {
+        padding: 4.25rem 0;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .ft-data-cell {
+        border-right: 0;
+        border-bottom: 1px solid var(--brand-border);
+        padding: 1.35rem 1rem;
+    }
+
+    .ft-data-cell:last-child {
+        border-bottom: 0;
+    }
+
+    .ft-navbar .navbar-collapse {
+        padding-top: 0.85rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .dashboard-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-md);
+    }
+
+    body.sidebar-mobile-open .dashboard-sidebar {
+        transform: translateX(0);
+    }
+
+    .dashboard-topbar {
+        padding: 0 1rem;
+    }
+
+    .dashboard-content {
+        padding: 1.25rem 1rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .ft-section {
+        padding: 3.5rem 0;
+    }
+
+    .page-header-title {
+        font-size: 1.4rem;
+    }
+
+    .stat-card {
+        padding: 1rem;
+    }
+
+    .stat-value {
+        font-size: 1.45rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .ft-hero {
+        padding: 3.75rem 0 3.25rem;
+    }
+
+    .dashboard-topbar {
+        padding: 0 0.75rem;
+    }
+
+    .dashboard-content {
+        padding: 1rem 0.75rem;
+    }
+
+    .chart-box {
+        height: 220px;
+    }
+}

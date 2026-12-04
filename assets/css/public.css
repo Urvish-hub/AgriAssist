@@ -1,0 +1,297 @@
+/* ==========================================================================
+   AGRIASSIST FIELDTECH PREMIUM – PUBLIC WEBSITE LAYOUT
+   ========================================================================== */
+
+/* Navigation Bar (Warm Ivory & Deep Ink Contrast) */
+.ft-navbar {
+    background-color: var(--brand-background);
+    border-bottom: 1.5px solid var(--brand-border);
+    padding: 0.9rem 0;
+    box-shadow: 0 2px 10px rgba(23, 43, 39, 0.05);
+}
+
+.ft-brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    background-color: var(--brand-accent);
+    color: var(--brand-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ft-wordmark {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--brand-on-dark-bright);
+}
+
+.ft-navbar .ft-wordmark {
+    color: var(--brand-primary);
+}
+
+.ft-wordmark-dot {
+    color: var(--brand-accent);
+}
+
+.ft-navbar .nav-link {
+    color: var(--brand-primary);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    padding: 0.5rem 0.95rem;
+    border-radius: var(--radius-sm);
+    transition: var(--transition-base);
+}
+
+.ft-navbar .nav-link:hover {
+    color: var(--brand-primary);
+    background-color: rgba(23, 43, 39, 0.07);
+}
+
+.ft-navbar .nav-link.active {
+    color: var(--brand-primary);
+    background-color: var(--brand-accent);
+    font-weight: 700;
+}
+
+.ft-login-link {
+    color: var(--brand-primary);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    transition: var(--transition-base);
+}
+
+.ft-login-link:hover {
+    color: var(--brand-primary);
+    background-color: rgba(23, 43, 39, 0.07);
+}
+
+.ft-navbar .navbar-toggler {
+    border: 1.5px solid var(--brand-border);
+    background-color: var(--brand-surface);
+    color: var(--brand-primary);
+    padding: 0.35rem 0.65rem;
+    border-radius: var(--radius-sm);
+}
+
+/* Cinematic Hero */
+.ft-hero {
+    position: relative;
+    background-color: var(--brand-primary);
+    background-image:
+        linear-gradient(100deg, rgba(23, 43, 39, 0.94) 0%, rgba(23, 43, 39, 0.82) 52%, rgba(23, 43, 39, 0.52) 100%),
+        url("../images/hero-field.jpg"),
+        url("../images/hero-agriculture.svg");
+    background-size: cover;
+    background-position: center;
+    color: var(--brand-on-dark-bright);
+    padding: 6rem 0 5.25rem;
+}
+
+.ft-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brand-accent);
+    margin-bottom: 1.15rem;
+}
+
+.ft-kicker::before {
+    content: "";
+    width: 24px;
+    height: 2px;
+    background-color: var(--brand-accent);
+    display: inline-block;
+}
+
+.ft-hero-sub {
+    color: var(--brand-on-dark);
+    font-size: 1.125rem;
+    line-height: 1.65;
+    max-width: 610px;
+}
+
+/* Platform Scope Strip */
+.ft-data-strip {
+    background-color: var(--brand-surface);
+    border-bottom: 1px solid var(--brand-border);
+}
+
+.ft-data-cell {
+    padding: 2rem 1.25rem;
+    border-right: 1px solid var(--brand-border);
+}
+
+.ft-data-cell:last-child {
+    border-right: 0;
+}
+
+.ft-data-num {
+    font-family: var(--font-display);
+    font-size: 2.15rem;
+    font-weight: 700;
+    color: var(--brand-primary);
+    line-height: 1.1;
+}
+
+.ft-data-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--brand-muted);
+    margin-top: 0.25rem;
+}
+
+/* Section Foundations */
+.ft-section {
+    padding: 5.25rem 0;
+}
+
+.ft-section-stone {
+    background-color: var(--brand-background);
+}
+
+.ft-section-white {
+    background-color: var(--brand-surface);
+}
+
+.ft-section-ink {
+    background-color: var(--brand-primary);
+    color: var(--brand-on-dark-bright);
+}
+
+.ft-section-ink .section-heading {
+    color: var(--brand-on-dark-bright);
+}
+
+.ft-photo-frame {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--brand-border);
+    background-color: var(--brand-surface);
+    aspect-ratio: 4 / 3;
+}
+
+.ft-photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Asymmetric Capabilities Grid */
+.ft-feature-lead {
+    background-color: var(--brand-primary);
+    color: var(--brand-on-dark-bright);
+    border-radius: var(--radius-md);
+    padding: 2.25rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.ft-feature-lead .subheading {
+    color: var(--brand-on-dark-bright);
+}
+
+.ft-feature-lead p {
+    color: var(--brand-on-dark);
+}
+
+.ft-feature-panel {
+    background-color: var(--brand-surface-soft);
+    border: 1px solid var(--brand-border);
+    border-radius: var(--radius-md);
+    padding: 1.75rem;
+    height: 100%;
+    transition: var(--transition-base);
+}
+
+.ft-feature-panel:hover {
+    background-color: var(--brand-surface);
+    border-color: var(--brand-secondary);
+    transform: translateY(-2px);
+}
+
+/* Horizontal Timeline */
+.ft-step-item {
+    border-top: 2px solid var(--brand-primary);
+    padding-top: 1.5rem;
+    height: 100%;
+}
+
+.ft-step-num {
+    font-family: var(--font-display);
+    font-size: 2.75rem;
+    font-weight: 700;
+    color: var(--brand-orange-dark);
+    line-height: 1;
+    margin-bottom: 1rem;
+}
+
+/* Role Panels */
+.ft-role-panel {
+    background-color: var(--brand-surface);
+    border: 1px solid var(--brand-border);
+    border-radius: var(--radius-md);
+    padding: 1.85rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: var(--transition-base);
+}
+
+.ft-role-panel:hover {
+    border-color: var(--brand-primary);
+    box-shadow: var(--shadow-md);
+}
+
+/* Footer */
+.ft-footer {
+    background-color: var(--brand-primary);
+    color: var(--brand-on-dark-bright);
+    border-top: 1px solid rgba(216, 217, 205, 0.16);
+}
+
+.ft-footer-heading {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brand-accent);
+}
+
+.ft-footer-text {
+    color: var(--brand-on-dark);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+}
+
+.ft-footer-link {
+    color: var(--brand-on-dark-bright);
+    text-decoration: none;
+    font-size: 0.9375rem;
+    transition: var(--transition-base);
+}
+
+.ft-footer-link:hover {
+    color: var(--brand-accent);
+    text-decoration: underline;
+}
+
+.ft-footer-bottom {
+    color: var(--brand-on-dark);
+    font-size: 0.875rem;
+}

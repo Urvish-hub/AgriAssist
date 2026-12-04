@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f3d22"/>
+      <stop offset="55%" stop-color="#19693b"/>
+      <stop offset="100%" stop-color="#2e8b57"/>
+    </linearGradient>
+    <linearGradient id="hillBack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e7e48" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#124b2b" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="hillFront" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#279656" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#0d381f" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="640" fill="url(#skyGrad)"/>
+  <circle cx="1180" cy="140" r="110" fill="#a7e9af" fill-opacity="0.1"/>
+  <circle cx="1180" cy="140" r="70" fill="#d8f3dc" fill-opacity="0.14"/>
+  <path d="M0 430 Q360 320 720 400 T1440 360 L1440 640 L0 640 Z" fill="url(#hillBack)"/>
+  <path d="M0 490 Q420 410 860 475 T1440 440 L1440 640 L0 640 Z" fill="url(#hillFront)"/>
+  <g stroke="#d8f3dc" stroke-opacity="0.14" stroke-width="2" fill="none">
+    <path d="M0 540 Q480 480 960 530 T1440 505"/>
+    <path d="M0 575 Q480 515 960 565 T1440 540"/>
+    <path d="M0 610 Q480 550 960 600 T1440 575"/>
+  </g>
+</svg>
