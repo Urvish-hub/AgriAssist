@@ -134,3 +134,28 @@ AgriAssist/
 - [Database Documentation](documentation/DATABASE_DOCUMENTATION.md)
 - [Installation Guide](documentation/INSTALLATION_GUIDE.md)
 - [Test Report](documentation/TEST_REPORT.md)
+
+
+
+
+---
+
+## Visual Overview
+
+### 1. AgriAssist Platform Banner
+![AgriAssist Smart Agriculture Assistance Platform](documentation/images/agriassist-banner.jpg)
+
+### 2. Problem & Solution
+![AgriAssist Problem and Solution](documentation/images/problem-solution.jpg)
+
+### 3. How AgriAssist Works
+![How AgriAssist Works](documentation/images/how-agriassist-works.jpg)
+
+### 4. Features & Modules by Role
+![AgriAssist Features and Modules](documentation/images/features-modules.jpg)
+
+### 5. Technology & Architecture
+![AgriAssist Technology and Architecture](documentation/images/technology-architecture.jpg)
+
+### 6. Documentation, Installation, Testing & Security Highlights
+![AgriAssist Documentation, Installation, Testing and Security](documentation/images/overview-cards.jpg)
