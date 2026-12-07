@@ -25,9 +25,9 @@ $sidebarMenu = [
         'label'         => 'User Management',
         'icon'          => 'bi-people',
         'children'      => [
-            ['slug' => 'farmers', 'label' => 'Farmers', 'href' => url('admin/users/index.php?role=farmer')],
-            ['slug' => 'experts', 'label' => 'Experts', 'href' => url('admin/users/index.php?role=expert')],
-            ['slug' => 'owners', 'label' => 'Equipment Owners', 'href' => url('admin/users/index.php?role=owner')],
+            ['slug' => 'farmers', 'label' => 'Farmers', 'href' => url('admin/users/index.php?role=farmer'), 'match_paths' => ['admin/users/index.php', 'admin/users/view.php', 'admin/users/form.php']],
+            ['slug' => 'experts', 'label' => 'Experts', 'href' => url('admin/users/index.php?role=expert'), 'match_paths' => ['admin/users/view.php', 'admin/users/form.php']],
+            ['slug' => 'owners', 'label' => 'Equipment Owners', 'href' => url('admin/users/index.php?role=owner'), 'match_paths' => ['admin/users/view.php', 'admin/users/form.php']],
             ['slug' => 'approvals', 'label' => 'Account Approvals', 'href' => url('admin/users/pending_approvals.php')],
         ],
     ],
@@ -35,7 +35,7 @@ $sidebarMenu = [
         'label'    => 'Crop Assistance',
         'icon'     => 'bi-flower1',
         'children' => [
-            ['slug' => 'all-cases', 'label' => 'All Cases', 'href' => url('admin/cases/index.php')],
+            ['slug' => 'all-cases', 'label' => 'All Cases', 'href' => url('admin/cases/index.php'), 'match_paths' => ['admin/cases/view.php']],
             ['slug' => 'case-assignments', 'label' => 'Case Assignments', 'href' => url('admin/cases/index.php?status=submitted')],
             ['slug' => 'escalations', 'label' => 'Urgent & Delayed', 'href' => url('admin/cases/index.php?priority=urgent')],
         ],
@@ -78,7 +78,7 @@ $sidebarMenu = [
         'label'         => 'Farmer Forum',
         'icon'          => 'bi-chat-dots',
         'children'      => [
-            ['slug' => 'forum-posts', 'label' => 'Posts', 'href' => url('forum/index.php')],
+            ['slug' => 'forum-posts', 'label' => 'Posts', 'href' => url('forum/index.php'), 'match_paths' => ['forum/view.php']],
             ['slug' => 'forum-reports', 'label' => 'Reports & Moderation', 'href' => url('admin/forum/index.php')],
             ['slug' => 'forum-categories', 'label' => 'Categories', 'href' => url('forum/index.php')],
         ],
@@ -96,7 +96,7 @@ $sidebarMenu = [
         'label'    => 'Inquiries',
         'icon'     => 'bi-envelope-open',
         'children' => [
-            ['slug' => 'all-inquiries', 'label' => 'All Inquiries', 'href' => url('admin/inquiries/index.php')],
+            ['slug' => 'all-inquiries', 'label' => 'All Inquiries', 'href' => url('admin/inquiries/index.php'), 'match_paths' => ['admin/inquiries/view.php']],
             ['slug' => 'inquiry-assignments', 'label' => 'Expert Assignments', 'href' => url('admin/inquiries/index.php?status=open')],
         ],
     ],

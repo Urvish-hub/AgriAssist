@@ -730,10 +730,16 @@ class AuthModel
         string $confirmPassword
     ): array {
         $lockFile = dirname(__DIR__) . '/config/.admin_setup_locked';
-        if (is_file($lockFile) || $this->adminExists()) {
+        if ($this->adminExists()) {
             return [
                 'success' => false,
                 'message' => 'Initial Super Admin setup is disabled because an administrator account already exists.',
+            ];
+        }
+        if (is_file($lockFile)) {
+            return [
+                'success' => false,
+                'message' => 'Setup is currently locked by config/.admin_setup_locked even though no Admin account exists in the database. Unlock setup first.',
             ];
         }
 

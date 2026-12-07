@@ -40,7 +40,11 @@ $role          = (string) $user['role'];
 $status        = (string) $user['status'];
 $approval      = (string) $user['approval_status'];
 
-$activeSection = 'farmers';
+$activeSection = match ($role) {
+    'expert' => 'experts',
+    'owner'  => 'owners',
+    default  => 'farmers',
+};
 $pageTitle     = 'User Detail: ' . (string) $user['full_name'];
 $breadcrumbs   = [
     ['label' => 'Admin', 'href' => url('admin/dashboard.php')],

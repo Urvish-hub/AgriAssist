@@ -22,9 +22,11 @@ if (!$isLocalhost) {
     exit('403 Forbidden: Initial Super Admin setup is restricted to localhost only.');
 }
 
-$lockFile  = dirname(__DIR__) . '/config/.admin_setup_locked';
-$authModel = new AuthModel();
-$isLocked  = is_file($lockFile) || $authModel->adminExists();
+$lockFile    = dirname(__DIR__) . '/config/.admin_setup_locked';
+$authModel   = new AuthModel();
+$adminExists = $authModel->adminExists();
+$hasLockFile = is_file($lockFile);
+$isLocked    = $adminExists || $hasLockFile;
 
 $errorMessage   = '';
 $successMessage = '';
@@ -34,9 +36,20 @@ $emailVal       = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     requireValidCsrf(false);
 
-    if ($isLocked) {
+    if (($_POST['action'] ?? '') === 'unlock_stale_lock') {
+        if ($adminExists) {
+            http_response_code(403);
+            $errorMessage = 'Initial Super Admin setup is disabled because an administrator account already exists.';
+        } elseif ($hasLockFile) {
+            @unlink($lockFile);
+            $hasLockFile = is_file($lockFile);
+            $isLocked    = $adminExists || $hasLockFile;
+        }
+    } elseif ($isLocked) {
         http_response_code(403);
-        $errorMessage = 'Initial Super Admin setup is disabled because an administrator account already exists.';
+        $errorMessage = $adminExists
+            ? 'Initial Super Admin setup is disabled because an administrator account already exists.'
+            : 'Setup is currently locked by config/.admin_setup_locked. Use the Unlock Setup button below to proceed.';
     } else {
         $fullNameVal     = trim((string) ($_POST['full_name'] ?? ''));
         $emailVal        = trim((string) ($_POST['email'] ?? ''));
@@ -46,14 +59,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $result = $authModel->createInitialSuperAdmin($fullNameVal, $emailVal, $password, $confirmPassword);
         if ($result['success']) {
             $successMessage = $result['message'];
-            $isLocked = true;
-            $fullNameVal = '';
-            $emailVal = '';
+            $adminExists    = true;
+            $hasLockFile    = true;
+            $isLocked       = true;
+            $fullNameVal    = '';
+            $emailVal       = '';
         } else {
             $errorMessage = $result['message'];
         }
     }
-} elseif ($isLocked) {
+} elseif ($adminExists) {
     http_response_code(403);
 }
 
@@ -97,12 +112,27 @@ require_once dirname(__DIR__) . '/includes/header.php';
                         <a href="<?= e(url('auth/login.php')) ?>" class="btn btn-agri w-100 py-2">
                             Proceed to Admin Login
                         </a>
-                    <?php elseif ($isLocked): ?>
+                    <?php elseif ($adminExists): ?>
                         <div class="alert alert-warning" role="alert">
                             <i class="bi bi-lock-fill me-2"></i>
                             Initial Super Admin setup is disabled because an administrator account already exists.
                         </div>
                         <a href="<?= e(url('auth/login.php')) ?>" class="btn btn-agri w-100 py-2">
+                            Go to Login
+                        </a>
+                    <?php elseif ($hasLockFile): ?>
+                        <div class="alert alert-warning" role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            Setup is currently locked by <code>config/.admin_setup_locked</code>, even though <strong>0 Admin accounts</strong> exist in the <code><?= e(DB_NAME) ?></code> database.
+                        </div>
+                        <form method="POST" action="<?= e(url('auth/setup_admin.php')) ?>" class="mb-2">
+                            <?= csrfField() ?>
+                            <input type="hidden" name="action" value="unlock_stale_lock">
+                            <button type="submit" class="btn btn-agri w-100 py-2">
+                                Unlock Setup (Verified: 0 Admins in Database)
+                            </button>
+                        </form>
+                        <a href="<?= e(url('auth/login.php')) ?>" class="btn btn-outline-secondary w-100 py-2">
                             Go to Login
                         </a>
                     <?php else: ?>

@@ -50,7 +50,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $form          = $editing ?? $_POST;
 $isTargetAdmin = ($editing && ($editing['role'] ?? '') === 'admin');
 $pageTitle     = $editing ? 'Edit User: ' . (string) $editing['full_name'] : 'Add New User';
-$activeSection = 'farmers';
+$activeSection = match ((string) ($form['role'] ?? 'farmer')) {
+    'expert' => 'experts',
+    'owner'  => 'owners',
+    default  => 'farmers',
+};
 $breadcrumbs   = [
     ['label' => 'Admin', 'href' => url('admin/dashboard.php')],
     ['label' => 'User Management', 'href' => url('admin/users/index.php')],

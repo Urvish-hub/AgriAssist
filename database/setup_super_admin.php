@@ -16,12 +16,24 @@ if (PHP_SAPI !== 'cli') {
 require_once dirname(__DIR__) . '/config/constants.php';
 require_once dirname(__DIR__) . '/models/AuthModel.php';
 
-$lockFile  = dirname(__DIR__) . '/config/.admin_setup_locked';
-$authModel = new AuthModel();
+$lockFile    = dirname(__DIR__) . '/config/.admin_setup_locked';
+$authModel   = new AuthModel();
+$adminExists = $authModel->adminExists();
+$hasLockFile = is_file($lockFile);
 
-if (is_file($lockFile) || $authModel->adminExists()) {
+if ($adminExists) {
     fwrite(STDERR, "ERROR: Initial Super Admin setup is disabled because an administrator account already exists.\n");
     exit(1);
+}
+if ($hasLockFile) {
+    if (in_array('--unlock', $argv ?? [], true)) {
+        @unlink($lockFile);
+        echo "Removed stale config/.admin_setup_locked (verified 0 Admin accounts in database).\n";
+    } else {
+        fwrite(STDERR, "ERROR: Setup is locked by config/.admin_setup_locked even though 0 Admin accounts exist in the database.\n");
+        fwrite(STDERR, "Run: php database/setup_super_admin.php --unlock\n");
+        exit(1);
+    }
 }
 
 echo "=== AgriAssist Initial Super Admin Setup (CLI) ===\n";
