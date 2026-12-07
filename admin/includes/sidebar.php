@@ -46,7 +46,7 @@ $sidebarMenu = [
         'children' => [
             ['slug' => 'all-equipment', 'label' => 'All Equipment', 'href' => url('admin/equipment/index.php')],
             ['slug' => 'pending-equipment', 'label' => 'Pending Approvals', 'href' => url('admin/equipment/index.php?status=pending')],
-            ['slug' => 'equipment-categories', 'label' => 'Equipment Categories', 'href' => url('admin/equipment/index.php')],
+            ['slug' => 'equipment-categories', 'label' => 'Equipment Categories', 'href' => url('admin/equipment/categories.php')],
         ],
     ],
     [
@@ -55,7 +55,7 @@ $sidebarMenu = [
         'children' => [
             ['slug' => 'all-bookings', 'label' => 'All Bookings', 'href' => url('admin/bookings/index.php')],
             ['slug' => 'booking-history', 'label' => 'Booking History', 'href' => url('admin/bookings/index.php?status=completed')],
-            ['slug' => 'disputes', 'label' => 'Disputes', 'href' => url('admin/bookings/index.php')],
+            ['slug' => 'disputes', 'label' => 'Disputes', 'href' => url('admin/bookings/disputes.php')],
         ],
     ],
     [
@@ -63,7 +63,7 @@ $sidebarMenu = [
         'icon'     => 'bi-cash-stack',
         'children' => [
             ['slug' => 'payment-verification', 'label' => 'Payment Verification', 'href' => url('admin/payments/index.php?tab=payments')],
-            ['slug' => 'payment-history', 'label' => 'Payment History', 'href' => url('admin/payments/index.php?tab=payments')],
+            ['slug' => 'payment-history', 'label' => 'Payment History', 'href' => url('admin/payments/history.php')],
             ['slug' => 'refunds', 'label' => 'Refunds', 'href' => url('admin/payments/index.php?tab=refunds')],
         ],
     ],
@@ -80,7 +80,7 @@ $sidebarMenu = [
         'children'      => [
             ['slug' => 'forum-posts', 'label' => 'Posts', 'href' => url('forum/index.php'), 'match_paths' => ['forum/view.php']],
             ['slug' => 'forum-reports', 'label' => 'Reports & Moderation', 'href' => url('admin/forum/index.php')],
-            ['slug' => 'forum-categories', 'label' => 'Categories', 'href' => url('forum/index.php')],
+            ['slug' => 'forum-categories', 'label' => 'Categories', 'href' => url('admin/forum/categories.php')],
         ],
     ],
     [

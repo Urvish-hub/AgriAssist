@@ -568,4 +568,200 @@ class BookingModel
         $stmt->execute($params);
         return $stmt->fetchAll();
     }
+
+    /**
+     * Admin: Lists booking disputes with search, status/date filters, and pagination.
+     *
+     * @return array{rows: array<int, array<string, mixed>>, total: int, page: int, total_pages: int}
+     */
+    public function listAdminDisputes(array $filters = [], int $page = 1, int $perPage = 10): array
+    {
+        $where  = '1=1';
+        $params = [];
+
+        $status = trim((string) ($filters['status'] ?? ''));
+        if ($status !== '' && in_array($status, ['open', 'under_review', 'resolved', 'rejected'], true)) {
+            $where .= ' AND bd.status = :st';
+            $params[':st'] = $status;
+        }
+        $dateFrom = trim((string) ($filters['date_from'] ?? ''));
+        if ($dateFrom !== '' && DateTimeImmutable::createFromFormat('!Y-m-d', $dateFrom)) {
+            $where .= ' AND bd.created_at >= :df';
+            $params[':df'] = $dateFrom . ' 00:00:00';
+        }
+        $dateTo = trim((string) ($filters['date_to'] ?? ''));
+        if ($dateTo !== '' && DateTimeImmutable::createFromFormat('!Y-m-d', $dateTo)) {
+            $where .= ' AND bd.created_at <= :dt';
+            $params[':dt'] = $dateTo . ' 23:59:59';
+        }
+        $search = trim((string) ($filters['search'] ?? ''));
+        if ($search !== '') {
+            $where .= ' AND (CAST(bd.booking_id AS CHAR) = :q1 OR e.equipment_name LIKE :q2 OR f.full_name LIKE :q3 OR o.full_name LIKE :q4 OR bd.reason LIKE :q5)';
+            $like = '%' . $search . '%';
+            $params[':q1'] = $search;
+            $params[':q2'] = $like;
+            $params[':q3'] = $like;
+            $params[':q4'] = $like;
+            $params[':q5'] = $like;
+        }
+
+        $cntSql = "SELECT COUNT(*)
+                   FROM booking_disputes bd
+                   JOIN equipment_bookings eb ON bd.booking_id = eb.booking_id
+                   JOIN equipment e ON eb.equipment_id = e.equipment_id
+                   JOIN users f ON eb.farmer_id = f.user_id
+                   JOIN users o ON e.owner_id = o.user_id
+                   WHERE {$where}";
+        $cntStmt = $this->pdo->prepare($cntSql);
+        $cntStmt->execute($params);
+        $total      = (int) $cntStmt->fetchColumn();
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page       = max(1, min($page, $totalPages));
+        $offset     = ($page - 1) * $perPage;
+
+        $sql = "SELECT bd.*, eb.start_date, eb.end_date, eb.total_amount, eb.booking_status,
+                       e.equipment_name, f.full_name AS farmer_name, o.full_name AS owner_name,
+                       r.full_name AS raised_by_name
+                FROM booking_disputes bd
+                JOIN equipment_bookings eb ON bd.booking_id = eb.booking_id
+                JOIN equipment e ON eb.equipment_id = e.equipment_id
+                JOIN users f ON eb.farmer_id = f.user_id
+                JOIN users o ON e.owner_id = o.user_id
+                JOIN users r ON bd.raised_by_user_id = r.user_id
+                WHERE {$where}
+                ORDER BY FIELD(bd.status, 'open', 'under_review', 'resolved', 'rejected'), bd.created_at DESC
+                LIMIT :lim OFFSET :off";
+        $stmt = $this->pdo->prepare($sql);
+        foreach ($params as $k => $v) {
+            $stmt->bindValue($k, $v);
+        }
+        $stmt->bindValue(':lim', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':off', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'rows'        => $stmt->fetchAll(),
+            'total'       => $total,
+            'page'        => $page,
+            'total_pages' => $totalPages,
+        ];
+    }
+
+    /**
+     * Admin: Fetches full dispute details and status history.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getDisputeDetails(int $disputeId): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT bd.*, eb.start_date, eb.end_date, eb.total_amount, eb.booking_status,
+                    eb.farmer_id, e.owner_id, e.equipment_name,
+                    f.full_name AS farmer_name, f.email AS farmer_email,
+                    o.full_name AS owner_name, o.email AS owner_email,
+                    r.full_name AS raised_by_name
+             FROM booking_disputes bd
+             JOIN equipment_bookings eb ON bd.booking_id = eb.booking_id
+             JOIN equipment e ON eb.equipment_id = e.equipment_id
+             JOIN users f ON eb.farmer_id = f.user_id
+             JOIN users o ON e.owner_id = o.user_id
+             JOIN users r ON bd.raised_by_user_id = r.user_id
+             WHERE bd.dispute_id = :did LIMIT 1'
+        );
+        $stmt->execute([':did' => $disputeId]);
+        $disp = $stmt->fetch();
+        if (!$disp) {
+            return null;
+        }
+
+        $hStmt = $this->pdo->prepare(
+            'SELECT h.*, u.full_name AS changed_by_name
+             FROM booking_dispute_history h
+             JOIN users u ON h.changed_by = u.user_id
+             WHERE h.dispute_id = :did
+             ORDER BY h.created_at ASC'
+        );
+        $hStmt->execute([':did' => $disputeId]);
+        $disp['history'] = $hStmt->fetchAll();
+
+        return $disp;
+    }
+
+    /**
+     * Admin: Updates dispute status, saves remarks, logs history, and notifies Farmer & Owner.
+     *
+     * @return array{success: bool, message: string}
+     */
+    public function updateDisputeStatus(int $disputeId, int $adminId, string $newStatus, string $remarks = ''): array
+    {
+        if (!in_array($newStatus, ['open', 'under_review', 'resolved', 'rejected'], true)) {
+            return ['success' => false, 'message' => 'Invalid dispute status.'];
+        }
+        $remarks = trim($remarks);
+        if (in_array($newStatus, ['resolved', 'rejected'], true) && $remarks === '') {
+            return ['success' => false, 'message' => 'Please provide admin remarks when resolving or rejecting a dispute.'];
+        }
+
+        try {
+            $this->pdo->beginTransaction();
+
+            $stmt = $this->pdo->prepare(
+                'SELECT bd.*, eb.farmer_id, e.owner_id, e.equipment_name
+                 FROM booking_disputes bd
+                 JOIN equipment_bookings eb ON bd.booking_id = eb.booking_id
+                 JOIN equipment e ON eb.equipment_id = e.equipment_id
+                 WHERE bd.dispute_id = :did LIMIT 1 FOR UPDATE'
+            );
+            $stmt->execute([':did' => $disputeId]);
+            $disp = $stmt->fetch();
+            if (!$disp) {
+                $this->pdo->rollBack();
+                return ['success' => false, 'message' => 'Dispute record not found.'];
+            }
+
+            $oldStatus  = (string) $disp['status'];
+            $resolvedAt = in_array($newStatus, ['resolved', 'rejected'], true) ? date('Y-m-d H:i:s') : null;
+
+            $this->pdo->prepare(
+                'UPDATE booking_disputes
+                 SET status = :st,
+                     admin_remarks = COALESCE(NULLIF(:rem, ""), admin_remarks),
+                     handled_by_admin_id = :aid,
+                     resolved_at = COALESCE(:res_at, resolved_at)
+                 WHERE dispute_id = :did'
+            )->execute([
+                ':st'     => $newStatus,
+                ':rem'    => $remarks,
+                ':aid'    => $adminId,
+                ':res_at' => $resolvedAt,
+                ':did'    => $disputeId,
+            ]);
+
+            $this->pdo->prepare(
+                'INSERT INTO booking_dispute_history (dispute_id, old_status, new_status, changed_by, remarks)
+                 VALUES (:did, :old, :new, :uid, :rem)'
+            )->execute([
+                ':did' => $disputeId,
+                ':old' => $oldStatus,
+                ':new' => $newStatus,
+                ':uid' => $adminId,
+                ':rem' => $remarks !== '' ? $remarks : "Status updated to {$newStatus}.",
+            ]);
+
+            $this->pdo->commit();
+
+            $label = ucwords(str_replace('_', ' ', $newStatus));
+            $msg   = "Booking #{$disp['booking_id']} dispute for \"{$disp['equipment_name']}\" is now {$label}.";
+            $this->notifier->notifyUser((int) $disp['farmer_id'], "Dispute {$label}", $msg, 'booking', (int) $disp['booking_id']);
+            $this->notifier->notifyUser((int) $disp['owner_id'], "Dispute {$label}", $msg, 'booking', (int) $disp['booking_id']);
+
+            return ['success' => true, 'message' => "Dispute #{$disputeId} updated to {$label}."];
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            error_log('[AgriAssist Dispute Update Error] ' . $e->getMessage());
+            return ['success' => false, 'message' => 'Unable to update dispute status.'];
+        }
+    }
 }

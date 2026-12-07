@@ -769,4 +769,120 @@ class EquipmentModel
         $stmt->execute($params);
         return $stmt->fetchAll();
     }
+
+    /**
+     * Admin: Lists equipment categories with usage counts, search, and pagination.
+     *
+     * @return array{rows: array<int, array<string, mixed>>, total: int, page: int, total_pages: int}
+     */
+    public function listAdminCategories(string $search = '', int $page = 1, int $perPage = 10): array
+    {
+        $where  = '1=1';
+        $params = [];
+        $search = trim($search);
+        if ($search !== '') {
+            $where .= ' AND (ec.category_name LIKE :q1 OR ec.description LIKE :q2)';
+            $params[':q1'] = '%' . $search . '%';
+            $params[':q2'] = '%' . $search . '%';
+        }
+
+        $cntStmt = $this->pdo->prepare("SELECT COUNT(*) FROM equipment_categories ec WHERE {$where}");
+        $cntStmt->execute($params);
+        $total      = (int) $cntStmt->fetchColumn();
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page       = max(1, min($page, $totalPages));
+        $offset     = ($page - 1) * $perPage;
+
+        $sql = "SELECT ec.*,
+                       (SELECT COUNT(*) FROM equipment e WHERE e.category_id = ec.category_id) AS equipment_count
+                FROM equipment_categories ec
+                WHERE {$where}
+                ORDER BY ec.category_name ASC
+                LIMIT :lim OFFSET :off";
+        $stmt = $this->pdo->prepare($sql);
+        foreach ($params as $k => $v) {
+            $stmt->bindValue($k, $v);
+        }
+        $stmt->bindValue(':lim', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':off', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'rows'        => $stmt->fetchAll(),
+            'total'       => $total,
+            'page'        => $page,
+            'total_pages' => $totalPages,
+        ];
+    }
+
+    /**
+     * Admin: Adds or updates an equipment category with duplicate name validation.
+     *
+     * @return array{success: bool, message: string, category_id?: int}
+     */
+    public function saveCategory(array $data, int $categoryId = 0): array
+    {
+        $name = trim((string) ($data['category_name'] ?? ''));
+        $desc = trim((string) ($data['description'] ?? ''));
+        $isActive = isset($data['is_active']) ? (int) (bool) $data['is_active'] : 1;
+
+        if ($name === '' || mb_strlen($name) < 2 || mb_strlen($name) > 100) {
+            return ['success' => false, 'message' => 'Category name must be between 2 and 100 characters.'];
+        }
+
+        $dup = $this->pdo->prepare('SELECT category_id FROM equipment_categories WHERE LOWER(category_name) = LOWER(:name) AND category_id <> :id LIMIT 1');
+        $dup->execute([':name' => $name, ':id' => $categoryId]);
+        if ($dup->fetch()) {
+            return ['success' => false, 'message' => 'An equipment category with this name already exists.'];
+        }
+
+        if ($categoryId > 0) {
+            $this->pdo->prepare('UPDATE equipment_categories SET category_name = :name, description = :desc, is_active = :act WHERE category_id = :id')
+                ->execute([':name' => $name, ':desc' => $desc !== '' ? $desc : null, ':act' => $isActive, ':id' => $categoryId]);
+            return ['success' => true, 'message' => 'Equipment category updated successfully.', 'category_id' => $categoryId];
+        }
+
+        $this->pdo->prepare('INSERT INTO equipment_categories (category_name, description, is_active) VALUES (:name, :desc, :act)')
+            ->execute([':name' => $name, ':desc' => $desc !== '' ? $desc : null, ':act' => $isActive]);
+        return ['success' => true, 'message' => 'Equipment category added successfully.', 'category_id' => (int) $this->pdo->lastInsertId()];
+    }
+
+    /**
+     * Admin: Toggles active status of an equipment category.
+     *
+     * @return array{success: bool, message: string}
+     */
+    public function toggleCategoryStatus(int $categoryId): array
+    {
+        $stmt = $this->pdo->prepare('SELECT category_id, is_active FROM equipment_categories WHERE category_id = :id LIMIT 1');
+        $stmt->execute([':id' => $categoryId]);
+        $cat = $stmt->fetch();
+        if (!$cat) {
+            return ['success' => false, 'message' => 'Category not found.'];
+        }
+        $next = (int) $cat['is_active'] === 1 ? 0 : 1;
+        $this->pdo->prepare('UPDATE equipment_categories SET is_active = :act WHERE category_id = :id')
+            ->execute([':act' => $next, ':id' => $categoryId]);
+        return ['success' => true, 'message' => $next === 1 ? 'Category activated.' : 'Category deactivated.'];
+    }
+
+    /**
+     * Admin: Deletes an equipment category only if no equipment references it.
+     *
+     * @return array{success: bool, message: string}
+     */
+    public function deleteCategory(int $categoryId): array
+    {
+        $cnt = $this->pdo->prepare('SELECT COUNT(*) FROM equipment WHERE category_id = :id');
+        $cnt->execute([':id' => $categoryId]);
+        if ((int) $cnt->fetchColumn() > 0) {
+            return ['success' => false, 'message' => 'Cannot delete this category because existing equipment listings reference it. Deactivate it instead.'];
+        }
+
+        $del = $this->pdo->prepare('DELETE FROM equipment_categories WHERE category_id = :id');
+        $del->execute([':id' => $categoryId]);
+        return $del->rowCount() > 0
+            ? ['success' => true, 'message' => 'Equipment category deleted.']
+            : ['success' => false, 'message' => 'Category not found.'];
+    }
 }

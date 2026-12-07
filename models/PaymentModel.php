@@ -708,4 +708,86 @@ class PaymentModel
         $stmt->execute($params);
         return $stmt->fetchAll();
     }
+
+    /**
+     * Admin: Paginated read-only Payment History with search, status/method/date-range filters.
+     *
+     * @return array{rows: array<int, array<string, mixed>>, total: int, page: int, total_pages: int}
+     */
+    public function listAdminPaymentHistory(array $filters = [], int $page = 1, int $perPage = 15): array
+    {
+        $where  = '1=1';
+        $params = [];
+
+        $status = trim((string) ($filters['status'] ?? ''));
+        if ($status !== '' && in_array($status, self::PAYMENT_STATUSES, true)) {
+            $where .= ' AND p.payment_status = :st';
+            $params[':st'] = $status;
+        }
+        $method = trim((string) ($filters['method'] ?? ''));
+        if ($method !== '' && in_array($method, self::METHODS, true)) {
+            $where .= ' AND p.payment_method = :m';
+            $params[':m'] = $method;
+        }
+        $dateFrom = trim((string) ($filters['date_from'] ?? ''));
+        if ($dateFrom !== '' && DateTimeImmutable::createFromFormat('!Y-m-d', $dateFrom)) {
+            $where .= ' AND p.payment_date >= :df';
+            $params[':df'] = $dateFrom;
+        }
+        $dateTo = trim((string) ($filters['date_to'] ?? ''));
+        if ($dateTo !== '' && DateTimeImmutable::createFromFormat('!Y-m-d', $dateTo)) {
+            $where .= ' AND p.payment_date <= :dt';
+            $params[':dt'] = $dateTo;
+        }
+        $search = trim((string) ($filters['search'] ?? ''));
+        if ($search !== '') {
+            $where .= ' AND (p.transaction_reference LIKE :q1 OR f.full_name LIKE :q2 OR f.email LIKE :q3 OR e.equipment_name LIKE :q4 OR CAST(p.booking_id AS CHAR) = :q5)';
+            $like = '%' . $search . '%';
+            $params[':q1'] = $like;
+            $params[':q2'] = $like;
+            $params[':q3'] = $like;
+            $params[':q4'] = $like;
+            $params[':q5'] = $search;
+        }
+
+        $cntSql = "SELECT COUNT(*)
+                   FROM payments p
+                   JOIN equipment_bookings eb ON p.booking_id = eb.booking_id
+                   JOIN equipment e ON eb.equipment_id = e.equipment_id
+                   JOIN users f ON p.farmer_id = f.user_id
+                   WHERE {$where}";
+        $cntStmt = $this->pdo->prepare($cntSql);
+        $cntStmt->execute($params);
+        $total      = (int) $cntStmt->fetchColumn();
+        $totalPages = max(1, (int) ceil($total / $perPage));
+        $page       = max(1, min($page, $totalPages));
+        $offset     = ($page - 1) * $perPage;
+
+        $sql = "SELECT p.*, eb.start_date, eb.end_date, eb.booking_status,
+                       e.equipment_name, f.full_name AS farmer_name, f.email AS farmer_email,
+                       o.full_name AS owner_name, adm.full_name AS verified_by_name
+                FROM payments p
+                JOIN equipment_bookings eb ON p.booking_id = eb.booking_id
+                JOIN equipment e ON eb.equipment_id = e.equipment_id
+                JOIN users f ON p.farmer_id = f.user_id
+                JOIN users o ON e.owner_id = o.user_id
+                LEFT JOIN users adm ON p.verified_by_admin_id = adm.user_id
+                WHERE {$where}
+                ORDER BY p.created_at DESC
+                LIMIT :lim OFFSET :off";
+        $stmt = $this->pdo->prepare($sql);
+        foreach ($params as $k => $v) {
+            $stmt->bindValue($k, $v);
+        }
+        $stmt->bindValue(':lim', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':off', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'rows'        => $stmt->fetchAll(),
+            'total'       => $total,
+            'page'        => $page,
+            'total_pages' => $totalPages,
+        ];
+    }
 }
